@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <style>
+    .container {
+      background-color: aliceblue;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 30px;
+
+      font-size: 17px;
+    }
+    .boxes {
+      background-color: cadetblue;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      width: 1400px;
+      padding: 50px;
+      border-radius: 10px;
+    }
+    input {
+      padding: 20px;
+      width: 150px;
+      background-color: cadetblue;
+      border-radius: 50px;
+      border: none;
+    }
+    ::placeholder {
+      color: white;
+      font-size: 17px;
+    }
+    .box {
+      width: 300px;
+      height: auto;
+      background-color: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 5px 5px 5px 0dvi;
+    }
+    .toop {
+      display: flex;
+      gap: 20px;
+    }
+    select {
+      width: 150px;
+      border-radius: 20px;
+      height: 50px;
+      padding: 10px;
+    }
+    button {
+    }
+  </style>
+  <body>
+    <div class="container">
+      <div class="toop">
+        <input type="text" placeholder="Search" />
+        <select name="" id="">
+          <option value="Location">Location</option>
+          <option value="Stuttgart">Stuttgart</option>
+          <option value="Munich">"Munich"</option>
+          <option value="Garching">Garching</option>
+          <option value="Berlin">Berlin</option>
+          <option value="Hamburg">Hamburg</option>
+          <option value="Osnabrück">Osnabrück</option>
+          <option value="Idar-Oberstein">Idar-Oberstein</option>
+          <option value="Hildesheim">Hildesheim</option>
+          <option value="Duisburg">Duisburg</option>
+        </select>
+        <button
+          id="fav"
+          style="
+            width: 150px;
+            border-radius: 20px;
+            height: 50px;
+            border: none;
+            background-color: cadetblue;
+            color: #fff;
+          "
+        >
+          Favourites
+        </button>
+      </div>
+      <div class="boxes"></div>
+    </div>
+
+    <script>
+      const URL = "https://www.arbeitnow.com/api/job-board-api";
+
+      const input = document.querySelector("input");
+      const boxes = document.querySelector(".boxes");
+      const select = document.querySelector("select");
+
+      let jobs = [];
+
+      async function load() {
+        const res = await fetch(URL);
+        const data = await res.json();
+
+        console.log(data);
+        jobs = data.data;
+        show(jobs);
+      }
+      function show(jobs) {
+        boxes.innerHTML = "";
+        jobs.forEach((jobs) => {
+          const div = document.createElement("div");
+
+          div.innerHTML = `
+        <div class="box">
+          <h3>${jobs.title}</h3>
+          <p>${jobs.location}</p>
+          <button>Add</button>
+        </div>
+      `;
+
+          const btn = div.querySelector("button");
+          btn.addEventListener("click", () => {
+            btn.textContent = "Added";
+            btn.style.background = "cyan";
+          });
+
+          boxes.appendChild(div);
+        });
+      }
+      input.addEventListener("keyup", (e) => {
+        if (e.key === "Enter") {
+          const value = input.value.toLowerCase();
+
+          const filtered = jobs.filter((job) =>
+            job.title.toLowerCase().includes(value),
+          );
+
+          show(filtered);
+        }
+      });
+
+      load();
+    </script>
+  </body>
+</html>
